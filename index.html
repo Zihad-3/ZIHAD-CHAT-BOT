@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zihad Chat Bot - AI Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 300px;
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-text-fill-color: white;
+            font-size: 20px;
+        }
+
+        .new-chat-btn {
+            margin: 20px 24px;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .new-chat-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
+        }
+
+        .chat-history {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 12px;
+        }
+
+        .history-item {
+            padding: 12px;
+            margin-bottom: 4px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .history-item:hover {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--text-primary);
+        }
+
+        .history-item.active {
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--text-primary);
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .user-profile:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        /* Main Chat Area */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .chat-header {
+            padding: 20px 24px;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 10;
+        }
+
+        .chat-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            border-color: var(--primary);
+        }
+
+        /* Chat Messages */
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .message {
+            display: flex;
+            gap: 16px;
+            max-width: 80%;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            margin-left: auto;
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .message.ai .message-avatar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+
+        .message.user .message-avatar {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+        }
+
+        .message-content {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .message-bubble {
+            padding: 16px 20px;
+            border-radius: 20px;
+            line-height: 1.6;
+            position: relative;
+        }
+
+        .message.ai .message-bubble {
+            background: var(--bg-card);
+            border-bottom-left-radius: 4px;
+            border: 1px solid var(--border);
+        }
+
+        .message.user .message-bubble {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-time {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .message.user .message-time {
+            text-align: right;
+        }
+
+        /* File Attachments in Chat */
+        .file-attachment {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            margin-top: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .file-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(99, 102, 241, 0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .file-info {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .file-size {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .image-preview {
+            max-width: 300px;
+            max-height: 200px;
+            border-radius: 12px;
+            margin-top: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .video-preview {
+            max-width: 300px;
+            border-radius: 12px;
+            margin-top: 8px;
+        }
+
+        /* Input Area */
+        .input-container {
+            padding: 24px;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border);
+        }
+
+        .input-wrapper {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .input-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+        }
+
+        .message-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 16px;
+            resize: none;
+            max-height: 200px;
+            min-height: 24px;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .message-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .input-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+        }
+
+        .action-btn.send {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .action-btn.send:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+        }
+
+        .action-btn input[type="file"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* Drag Drop Zone */
+        .drop-zone {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(99, 102, 241, 0.2);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 24px;
+            border: 4px dashed var(--primary);
+        }
+
+        .drop-zone.active {
+            display: flex;
+        }
+
+        .drop-zone-icon {
+            font-size: 64px;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .drop-zone-text {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 4px;
+            padding: 16px 20px;
+            background: var(--bg-card);
+            border-radius: 20px;
+            border-bottom-left-radius: 4px;
+            width: fit-content;
+            border: 1px solid var(--border);
+        }
+
+        .typing-indicator.active {
+            display: flex;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--text-secondary);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px;
+            gap: 32px;
+        }
+
+        .welcome-logo {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            box-shadow: 0 20px 60px rgba(99, 102, 241, 0.4);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .welcome-title {
+            font-size: 48px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .welcome-subtitle {
+            font-size: 20px;
+            color: var(--text-secondary);
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        .suggestion-chips {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 800px;
+        }
+
+        .chip {
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .chip:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* Mobile Menu Toggle */
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            width: 40px;
+            height: 40px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                bottom: 0;
+                z-index: 50;
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .menu-toggle {
+                display: flex;
+            }
+
+            .message {
+                max-width: 90%;
+            }
+
+            .welcome-title {
+                font-size: 32px;
+            }
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary);
+        }
+
+        /* Loading Animation for File Upload */
+        .upload-progress {
+            position: fixed;
+            bottom: 100px;
+            right: 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            display: none;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            z-index: 100;
+        }
+
+        .upload-progress.active {
+            display: flex;
+        }
+
+        .progress-bar {
+            width: 200px;
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            width: 0%;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+    
+    <div class="drop-zone" id="dropZone">
+        <div class="drop-zone-icon">📁</div>
+        <div class="drop-zone-text">Drop files here to upload</div>
+    </div>
+
+    <div class="upload-progress" id="uploadProgress">
+        <div>📤 Uploading...</div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">🤖</div>
+                    <span>Zihad Bot</span>
+                </div>
+            </div>
+            
+            <button class="new-chat-btn" onclick="newChat()">
+                <span>+</span>
+                <span>New Chat</span>
+            </button>
+
+            <div class="chat-history" id="chatHistory">
+                <div class="history-item active" onclick="loadChat(0)">
+                    <span>💬</span>
+                    <span>Welcome to Zihad Bot</span>
+                </div>
+                <div class="history-item" onclick="loadChat(1)">
+                    <span>📄</span>
+                    <span>Document Analysis</span>
+                </div>
+                <div class="history-item" onclick="loadChat(2)">
+                    <span>🖼️</span>
+                    <span>Image Recognition</span>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar">U</div>
+                    <div>
+                        <div style="font-weight: 600;">User</div>
+                        <div style="font-size: 12px; color: var(--text-secondary);">Pro Plan</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="chat-header">
+                <div class="chat-title">
+                    <div class="status-indicator"></div>
+                    <div>
+                        <div style="font-weight: 600;">Zihad Chat Bot</div>
+                        <div style="font-size: 12px; color: var(--text-secondary);">Online • Ready to help</div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn" title="Clear chat" onclick="clearChat()">🗑️</button>
+                    <button class="icon-btn" title="Settings">⚙️</button>
+                </div>
+            </header>
+
+            <div class="chat-container" id="chatContainer">
+                <!-- Welcome Screen -->
+                <div class="welcome-screen" id="welcomeScreen">
+                    <div class="welcome-logo">🤖</div>
+                    <h1 class="welcome-title">Zihad Chat Bot</h1>
+                    <p class="welcome-subtitle">
+                        Your intelligent AI assistant. Upload photos, videos, documents, or just chat. 
+                        I'm here to help you with anything you need.
+                    </p>
+                    <div class="suggestion-chips">
+                        <div class="chip" onclick="sendSuggestion('Analyze this document for me')">📄 Analyze Document</div>
+                        <div class="chip" onclick="sendSuggestion('Describe this image')">🖼️ Describe Image</div>
+                        <div class="chip" onclick="sendSuggestion('Summarize this video')">🎥 Summarize Video</div>
+                        <div class="chip" onclick="sendSuggestion('Help me write code')">💻 Write Code</div>
+                        <div class="chip" onclick="sendSuggestion('Translate to Arabic')">🌐 Translate</div>
+                        <div class="chip" onclick="sendSuggestion('Explain complex topic')">🧠 Explain Topic</div>
+                    </div>
+                </div>
+
+                <!-- Messages will appear here -->
+            </div>
+
+            <!-- Typing Indicator -->
+            <div class="typing-indicator" id="typingIndicator">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="input-container">
+                <div class="input-wrapper">
+                    <div class="input-row">
+                        <textarea 
+                            class="message-input" 
+                            id="messageInput" 
+                            placeholder="Message Zihad Bot..." 
+                            rows="1"
+                            onkeydown="handleKeyDown(event)"
+                            oninput="autoResize(this)"
+                        ></textarea>
+                        <div class="input-actions">
+                            <button class="action-btn" title="Upload file">
+                                <input type="file" id="fileInput" multiple onchange="handleFileSelect(event)" accept="image/*,video/*,.pdf,.doc,.docx,.txt">
+                                📎
+                            </button>
+                            <button class="action-btn send" onclick="sendMessage()" id="sendBtn">
+                                ➤
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div style="text-align: center; margin-top: 8px; font-size: 12px; color: var(--text-secondary);">
+                    Zihad Bot can make mistakes. Consider checking important information.
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // State
+        let messages = [];
+        let isTyping = false;
+        let currentFiles = [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            setupDragAndDrop();
+            focusInput();
+        });
+
+        // Toggle Sidebar on Mobile
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        // Auto-resize textarea
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.min(textarea.scrollHeight, 200) + 'px';
+        }
+
+        // Handle Enter key
+        function handleKeyDown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+
+        // Focus input
+        function focusInput() {
+            document.getElementById('messageInput').focus();
+        }
+
+        // Send Message
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            
+            if (!text && currentFiles.length === 0) return;
+
+            // Hide welcome screen
+            document.getElementById('welcomeScreen').style.display = 'none';
+
+            // Add user message
+            const messageId = Date.now();
+            const userMessage = {
+                id: messageId,
+                type: 'user',
+                text: text,
+                files: [...currentFiles],
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+
+            messages.push(userMessage);
+            renderMessage(userMessage);
+            
+            // Clear input
+            input.value = '';
+            input.style.height = 'auto';
+            currentFiles = [];
+
+            // Simulate AI typing
+            showTyping();
+            
+            // Generate response based on content
+            setTimeout(() => {
+                hideTyping();
+                const response = generateResponse(text, userMessage.files);
+                const aiMessage = {
+                    id: Date.now(),
+                    type: 'ai',
+                    text: response.text,
+                    files: [],
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                };
+                messages.push(aiMessage);
+                renderMessage(aiMessage);
+            }, 1500 + Math.random() * 1000);
+        }
+
+        // Send Suggestion
+        function sendSuggestion(text) {
+            document.getElementById('messageInput').value = text;
+            sendMessage();
+        }
+
+        // Generate AI Response
+        function generateResponse(userText, files) {
+            const lowerText = userText.toLowerCase();
+            
+            if (files.length > 0) {
+                const file = files[0];
+                if (file.type.startsWith('image/')) {
+                    return {
+                        text: "I've analyzed the image you uploaded. It appears to be a photograph. I can see various elements in the composition. Would you like me to describe specific details, extract text using OCR, or analyze particular aspects of this image?"
+                    };
+                } else if (file.type.startsWith('video/')) {
+                    return {
+                        text: "I've received your video file. I can help you with:\n• Generating a transcript\n• Summarizing the content\n• Extracting key frames\n• Analyzing visual elements\n\nWhat would you like me to do with this video?"
+                    };
+                } else if (file.name.endsWith('.pdf') || file.name.endsWith('.doc')) {
+                    return {
+                        text: `I've processed the document "${file.name}". I can summarize the content, extract key points, answer questions about the text, or help you rewrite specific sections. What would you like to know about this document?`
+                    };
+                } else {
+                    return {
+                        text: `I've received your file "${file.name}". I can analyze its contents and help you understand or process the information within it. What specific assistance do you need with this file?`
+                    };
+                }
+            }
+
+            if (lowerText.includes('hello') || lowerText.includes('hi')) {
+                return { text: "Hello! I'm Zihad, your AI assistant. How can I help you today? Feel free to upload any documents, images, or videos you'd like me to analyze!" };
+            }
+            else if (lowerText.includes('code') || lowerText.includes('program')) {
+                return { text: "I'd be happy to help you write code! I can assist with various programming languages including JavaScript, Python, Java, C++, and more. What specific problem are you trying to solve or what functionality do you need?" };
+            }
+            else if (lowerText.includes('image') || lowerText.includes('photo')) {
+                return { text: "I can analyze images for you! Upload any photo and I can:\n• Describe what's in the image\n• Extract text (OCR)\n• Identify objects and people\n• Analyze colors and composition\n• Generate captions\n\nPlease upload an image to get started." };
+            }
+            else if (lowerText.includes('video')) {
+                return { text: "I can process video files! I can help you with transcription, summarization, content analysis, and extracting key information. Please upload a video file to begin." };
+            }
+            else if (lowerText.includes('document') || lowerText.includes('pdf')) {
+                return { text: "I can analyze documents including PDFs, Word files, and text files. I can summarize content, answer questions, extract data, and help you understand complex information. Please upload your document." };
+            }
+            else if (lowerText.includes('translate')) {
+                return { text: "I can translate between many languages including English, Arabic, Spanish, French, German, Chinese, Japanese, and more. Please provide the text you'd like me to translate and specify the target language." };
+            }
+            else {
+                return { text: "That's an interesting question! As Zihad, your AI assistant, I'm here to help with a wide range of tasks including answering questions, analyzing files, writing content, coding, and much more. Could you provide more details so I can assist you better?" };
+            }
+        }
+
+        // Render Message
+        function renderMessage(message) {
+            const container = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${message.type}`;
+            
+            let filesHtml = '';
+            if (message.files && message.files.length > 0) {
+                filesHtml = '<div style="margin-top: 8px;">';
+                message.files.forEach(file => {
+                    if (file.type.startsWith('image/')) {
+                        filesHtml += `<img src="${file.data}" class="image-preview" alt="${file.name}">`;
+                    } else if (file.type.startsWith('video/')) {
+                        filesHtml += `<video src="${file.data}" class="video-preview" controls></video>`;
+                    } else {
+                        filesHtml += `
+                            <div class="file-attachment">
+                                <div class="file-icon">📄</div>
+                                <div class="file-info">
+                                    <div class="file-name">${file.name}</div>
+                                    <div class="file-size">${formatFileSize(file.size)}</div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+                filesHtml += '</div>';
+            }
+
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${message.type === 'ai' ? '🤖' : 'U'}</div>
+                <div class="message-content">
+                    <div class="message-bubble">
+                        ${message.text}
+                        ${filesHtml}
+                    </div>
+                    <div class="message-time">${message.time}</div>
+                </div>
+            `;
+            
+            container.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        // Format file size
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // Show/Hide Typing
+        function showTyping() {
+            document.getElementById('typingIndicator').classList.add('active');
+            scrollToBottom();
+        }
+
+        function hideTyping() {
+            document.getElementById('typingIndicator').classList.remove('active');
+        }
+
+        // Scroll to bottom
+        function scrollToBottom() {
+            const container = document.getElementById('chatContainer');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // File Handling
+        function setupDragAndDrop() {
+            const dropZone = document.getElementById('dropZone');
+            let dragCounter = 0;
+
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                document.body.addEventListener(eventName, preventDefaults, false);
+            });
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            document.body.addEventListener('dragenter', () => {
+                dragCounter++;
+                dropZone.classList.add('active');
+            });
+
+            document.body.addEventListener('dragleave', () => {
+                dragCounter--;
+                if (dragCounter === 0) {
+                    dropZone.classList.remove('active');
+                }
+            });
+
+            document.body.addEventListener('drop', (e) => {
+                dragCounter = 0;
+                dropZone.classList.remove('active');
+                const files = e.dataTransfer.files;
+                handleFiles(files);
+            });
+        }
+
+        function handleFileSelect(e) {
+            const files = e.target.files;
+            handleFiles(files);
+        }
+
+        function handleFiles(files) {
+            Array.from(files).forEach(file => {
+                showUploadProgress();
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    currentFiles.push({
+                        name: file.name,
+                        type: file.type,
+                        size: file.size,
+                        data: e.target.result
+                    });
+                    
+                    // If it's the first file and no text, auto send
+                    if (currentFiles.length === 1 && !document.getElementById('messageInput').value.trim()) {
+                        setTimeout(() => {
+                            hideUploadProgress();
+                            sendMessage();
+                        }, 500);
+                    } else {
+                        hideUploadProgress();
+                    }
+                };
+                
+                if (file.type.startsWith('image/') || file.type.startsWith('video/')) {
+                    reader.readAsDataURL(file);
+                } else {
+                    reader.readAsText(file);
+                }
+            });
+        }
+
+        function showUploadProgress() {
+            const progress = document.getElementById('uploadProgress');
+            const fill = document.getElementById('progressFill');
+            progress.classList.add('active');
+            
+            let width = 0;
+            const interval = setInterval(() => {
+                if (width >= 90) {
+                    clearInterval(interval);
+                } else {
+                    width += Math.random() * 30;
+                    fill.style.width = Math.min(width, 90) + '%';
+                }
+            }, 200);
+        }
+
+        function hideUploadProgress() {
+            const progress = document.getElementById('uploadProgress');
+            const fill = document.getElementById('progressFill');
+            fill.style.width = '100%';
+            setTimeout(() => {
+                progress.classList.remove('active');
+                fill.style.width = '0%';
+            }, 300);
+        }
+
+        // New Chat
+        function newChat() {
+            messages = [];
+            currentFiles = [];
+            document.getElementById('chatContainer').innerHTML = `
+                <div class="welcome-screen" id="welcomeScreen">
+                    <div class="welcome-logo">🤖</div>
+                    <h1 class="welcome-title">Zihad Chat Bot</h1>
+                    <p class="welcome-subtitle">
+                        Your intelligent AI assistant. Upload photos, videos, documents, or just chat. 
+                        I'm here to help you with anything you need.
+                    </p>
+                    <div class="suggestion-chips">
+                        <div class="chip" onclick="sendSuggestion('Analyze this document for me')">📄 Analyze Document</div>
+                        <div class="chip" onclick="sendSuggestion('Describe this image')">🖼️ Describe Image</div>
+                        <div class="chip" onclick="sendSuggestion('Summarize this video')">🎥 Summarize Video</div>
+                        <div class="chip" onclick="sendSuggestion('Help me write code')">💻 Write Code</div>
+                        <div class="chip" onclick="sendSuggestion('Translate to Arabic')">🌐 Translate</div>
+                        <div class="chip" onclick="sendSuggestion('Explain complex topic')">🧠 Explain Topic</div>
+                    </div>
+                </div>
+            `;
+            focusInput();
+        }
+
+        // Clear Chat
+        function clearChat() {
+            if (confirm('Are you sure you want to clear this conversation?')) {
+                newChat();
+            }
+        }
+
+        // Load Chat History (Simulated)
+        function loadChat(id) {
+            document.querySelectorAll('.history-item').forEach((item, index) => {
+                item.classList.toggle('active', index === id);
+            });
+            newChat();
+        }
+    </script>
+</body>
+</html>
